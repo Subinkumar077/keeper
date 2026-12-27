@@ -1,0 +1,899 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Keeper — Direction A: Logbook</title>
+  <style>
+    :root {
+      --paper: #f7f4ee;
+      --paper-inset: #efeae0;
+      --ink: #1d1c19;
+      --ink-muted: #5d584e;
+      --ink-faint: #7b7569;
+      --rule: #d8d0c1;
+      --rule-strong: #bfb5a2;
+      --alert: #b42318;
+      --alert-bg: #fdf1ef;
+      --ok: #235c3b;
+      --ok-bg: #eef5f0;
+      --wait: #5d584e;
+      --wait-bg: #efeae0;
+      --serif: "Newsreader", Georgia, "Times New Roman", serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    .page {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 28px 20px 80px;
+    }
+
+    /* Direction note header */
+    .direction-note {
+      border-bottom: 1.5px solid var(--ink);
+      padding-bottom: 18px;
+      margin-bottom: 40px;
+    }
+    .direction-note .eyebrow {
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+    .direction-note h1 {
+      font-family: var(--serif);
+      font-weight: 500;
+      font-size: 32px;
+      line-height: 1.15;
+      margin: 0 0 10px;
+      letter-spacing: -0.01em;
+    }
+    .direction-note ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--ink-muted);
+      font-size: 13px;
+    }
+    .direction-note li { margin-bottom: 3px; }
+
+    /* Screen wrapper */
+    .screen-block { margin-bottom: 72px; }
+    .screen-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      border-bottom: 1px dashed var(--rule-strong);
+      padding: 0 8px 4px 0;
+    }
+    .frame {
+      background: var(--paper);
+      border: 1px solid var(--rule-strong);
+      padding: 28px 28px 32px;
+    }
+
+    /* App top bar inside frame */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      border-bottom: 1px solid var(--rule);
+      padding-bottom: 14px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-family: var(--serif);
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+    .operator {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--ink-muted);
+      letter-spacing: 0;
+      vertical-align: middle;
+    }
+    .nav-links {
+      display: flex;
+      gap: 20px;
+      font-size: 13px;
+      color: var(--ink-muted);
+      flex-wrap: wrap;
+    }
+    .nav-links span.active {
+      color: var(--ink);
+      font-weight: 600;
+      border-bottom: 1.5px solid var(--ink);
+      padding-bottom: 2px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 7px 14px;
+      border: 1px solid var(--rule-strong);
+      background: var(--paper);
+      color: var(--ink);
+      cursor: pointer;
+      white-space: nowrap;
+      border-radius: 2px;
+    }
+    .btn-primary {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--paper);
+    }
+    .btn-alert {
+      background: var(--alert);
+      border-color: var(--alert);
+      color: #fff;
+    }
+    .btn-sm {
+      padding: 4px 10px;
+      font-size: 12px;
+    }
+
+    /* Needs you strip */
+    .needs-strip {
+      border-top: 2px solid var(--alert);
+      border-bottom: 1px solid var(--rule);
+      background: var(--alert-bg);
+      padding: 16px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .needs-strip .title {
+      font-family: var(--serif);
+      font-size: 20px;
+      font-weight: 500;
+      color: var(--alert);
+      margin: 0 0 2px;
+    }
+    .needs-strip .detail {
+      color: var(--ink);
+      font-size: 13px;
+    }
+    .needs-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Filters */
+    .filter-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--rule-strong);
+      padding-bottom: 10px;
+      margin-bottom: 0;
+      flex-wrap: wrap;
+    }
+    .tabs {
+      display: flex;
+      gap: 16px;
+      font-size: 13px;
+      flex-wrap: wrap;
+    }
+    .tab {
+      color: var(--ink-muted);
+      padding-bottom: 4px;
+    }
+    .tab.active {
+      color: var(--ink);
+      font-weight: 600;
+      border-bottom: 2px solid var(--ink);
+    }
+    .search-input {
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 6px 10px;
+      border: 1px solid var(--rule-strong);
+      background: #fffdf9;
+      color: var(--ink);
+      width: 240px;
+      max-width: 100%;
+      border-radius: 2px;
+    }
+
+    /* Ledger table */
+    table.ledger {
+      width: 100%;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+    }
+    table.ledger th {
+      text-align: left;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      padding: 10px 8px 8px;
+      border-bottom: 1px solid var(--rule-strong);
+    }
+    table.ledger td {
+      padding: 13px 8px;
+      border-bottom: 1px solid var(--rule);
+      vertical-align: top;
+      font-size: 13px;
+    }
+    .mono {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+    }
+    .muted { color: var(--ink-muted); }
+    .faint { color: var(--ink-faint); }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 2px 7px;
+      border: 1px solid var(--rule);
+      border-radius: 2px;
+      white-space: nowrap;
+    }
+    .chip-ok {
+      color: var(--ok);
+      border-color: #b7d3c2;
+      background: var(--ok-bg);
+    }
+    .chip-alert {
+      color: var(--alert);
+      border-color: #e6b4ae;
+      background: var(--alert-bg);
+    }
+    .chip-wait {
+      color: var(--wait);
+      border-color: #dfd0a8;
+      background: var(--wait-bg);
+    }
+    .chip-recovered {
+      color: var(--ok);
+      border-color: var(--rule-strong);
+      background: var(--paper-inset);
+    }
+
+    .empty-state {
+      margin-top: 20px;
+      border: 1px dashed var(--rule-strong);
+      padding: 22px 20px;
+      text-align: center;
+      color: var(--ink-muted);
+      background: var(--paper-inset);
+      font-size: 13px;
+    }
+    .empty-state strong { color: var(--ink); font-weight: 600; }
+
+    /* Event Detail */
+    .detail-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      border-bottom: 1px solid var(--rule-strong);
+      padding-bottom: 18px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .detail-head h2 {
+      font-family: var(--serif);
+      font-size: 28px;
+      font-weight: 500;
+      margin: 0 0 6px;
+      line-height: 1.2;
+      word-break: break-word;
+    }
+    .meta-line {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .section-heading {
+      font-family: var(--serif);
+      font-size: 19px;
+      font-weight: 500;
+      margin: 24px 0 10px;
+    }
+    .payload-box {
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.5;
+      background: var(--paper-inset);
+      border: 1px solid var(--rule-strong);
+      padding: 14px 16px;
+      height: 180px;
+      overflow: auto;
+      white-space: pre;
+      color: var(--ink);
+    }
+
+    .delivery-group {
+      border-top: 1px solid var(--rule-strong);
+      padding-top: 16px;
+      margin-top: 18px;
+    }
+    .delivery-group-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .delivery-group-head h3 {
+      font-family: var(--serif);
+      font-size: 17px;
+      font-weight: 600;
+      margin: 0;
+    }
+    .attempt-list {
+      border-left: 1px solid var(--rule-strong);
+      margin-left: 8px;
+      padding-left: 16px;
+    }
+    .attempt-row {
+      padding: 7px 0;
+      border-bottom: 1px solid var(--rule);
+      display: grid;
+      grid-template-columns: 92px 150px 72px 72px 1fr;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 12px;
+      align-items: baseline;
+    }
+    .attempt-row:last-child { border-bottom: none; }
+    .replay-child {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border: 1px solid #b7d3c2;
+      background: var(--ok-bg);
+      font-size: 13px;
+    }
+    .replay-child .mono { font-size: 12px; color: var(--ok); }
+
+    /* Outage report */
+    .outage-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+      border-bottom: 1px solid var(--rule-strong);
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .control-group {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      align-items: flex-end;
+    }
+    .field label {
+      display: block;
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+    .field .fake-select {
+      font-family: var(--sans);
+      font-size: 13px;
+      padding: 6px 12px;
+      border: 1px solid var(--rule-strong);
+      background: #fffdf9;
+      min-width: 160px;
+      display: inline-block;
+    }
+    .outage-summary-line {
+      font-family: var(--serif);
+      font-size: 20px;
+      margin: 0 0 14px;
+    }
+    .outage-summary-line .alert-num { color: var(--alert); font-weight: 600; }
+    .outage-summary-line .ok-num { color: var(--ok); font-weight: 600; }
+
+    .bucket-strip {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      border: 1px solid var(--rule);
+      background: var(--paper-inset);
+      padding: 12px 14px;
+      margin-bottom: 18px;
+      overflow-x: auto;
+    }
+    .bucket {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      min-width: 56px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+    .bucket-bar-wrap {
+      height: 44px;
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+    }
+    .bar-fail { width: 12px; background: var(--alert); }
+    .bar-ok { width: 12px; background: var(--ok); opacity: 0.7; }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+
+    .summary-preview {
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.55;
+      background: var(--paper-inset);
+      border: 1px solid var(--rule-strong);
+      padding: 14px 16px;
+      white-space: pre-wrap;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 720px) {
+      .page { padding: 16px 12px 48px; }
+      .frame { padding: 16px 14px 20px; }
+      .screen-label span:last-child { display: none; }
+      .search-input { width: 100%; }
+      table.ledger, table.ledger thead, table.ledger tbody, table.ledger tr, table.ledger td {
+        display: block;
+        width: 100%;
+      }
+      table.ledger thead { display: none; }
+      table.ledger tr {
+        padding: 12px 0;
+        border-bottom: 1px solid var(--rule-strong);
+      }
+      table.ledger td {
+        padding: 3px 0;
+        border-bottom: none;
+      }
+      .attempt-row {
+        grid-template-columns: 1fr 1fr;
+        gap: 4px 10px;
+      }
+      .attempt-row .err-col { grid-column: 1 / -1; }
+      .payload-box { white-space: pre-wrap; word-break: break-word; }
+      .field .fake-select { min-width: 0; width: 100%; }
+      .control-group { width: 100%; flex-direction: column; align-items: stretch; }
+      .outage-controls .needs-actions { width: 100%; }
+      table.ledger td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        margin-bottom: 1px;
+        color: var(--ink-faint);
+        font-family: var(--mono);
+        font-size: 10px;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="direction-note">
+      <div class="eyebrow">Keeper · Design mockup A of 2</div>
+      <h1>Direction A — Logbook</h1>
+      <ul>
+        <li>Warm paper background, dark ink text, Newsreader serif headings, and IBM Plex Mono for IDs, timestamps, and payloads.</li>
+        <li>No card grid or drop shadows—hierarchy comes from thin horizontal rules, whitespace, and reading order.</li>
+        <li>One red accent strictly for unrecovered failures that need Riya; one calm green for delivered and recovered work.</li>
+      </ul>
+    </header>
+
+    <!-- SCREEN 1: DASHBOARD -->
+    <section class="screen-block" id="dashboard">
+      <div class="screen-label">
+        <span>Screen 1 · Dashboard</span>
+        <span>Primary morning view</span>
+      </div>
+      <div class="frame">
+        <div class="topbar">
+          <div class="brand">Keeper <span class="operator">· Riya</span></div>
+          <nav class="nav-links">
+            <span class="active">Events</span>
+            <span>Outage report</span>
+            <span>Destinations</span>
+            <span>Send sample</span>
+          </nav>
+        </div>
+
+        <div class="needs-strip">
+          <div>
+            <div class="title">Legacy ERP needs you</div>
+            <div class="detail">
+              <strong>9 failed</strong> unrecovered deliveries since <span class="mono">Yesterday 14:00 UTC</span> · 3 more retrying in ~6h. Store App and Analytics stayed healthy.
+            </div>
+          </div>
+          <div class="needs-actions">
+            <button class="btn btn-alert" type="button">Replay 9 failed</button>
+            <button class="btn" type="button">View outage</button>
+          </div>
+        </div>
+
+        <div class="filter-row">
+          <div class="tabs">
+            <span class="tab active">All</span>
+            <span class="tab">Needs attention</span>
+            <span class="tab">Recovering (3)</span>
+            <span class="tab">Delivered</span>
+          </div>
+          <input class="search-input" type="text" value="" placeholder="Search type, order, event id" aria-label="Search events" />
+        </div>
+
+        <table class="ledger">
+          <thead>
+            <tr>
+              <th>Time (UTC)</th>
+              <th>Source</th>
+              <th>Event</th>
+              <th>Summary</th>
+              <th>Destinations</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono muted" data-label="Time (UTC)">Today 02:14</td>
+              <td data-label="Source">Stripe</td>
+              <td class="mono" data-label="Event">payment_intent.succeeded</td>
+              <td class="mono" data-label="Summary">pi_3Q81a4c9b2e0</td>
+              <td data-label="Destinations">
+                <div class="chips">
+                  <span class="chip chip-ok">Store App · ok</span>
+                  <span class="chip chip-ok">Analytics · ok</span>
+                  <span class="chip chip-wait">Legacy ERP · retrying</span>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td class="mono muted" data-label="Time (UTC)">Yesterday 14:18</td>
+              <td data-label="Source">Stripe</td>
+              <td class="mono" data-label="Event">payment_intent.succeeded</td>
+              <td class="mono" data-label="Summary">pi_3Q7f90d11a34</td>
+              <td data-label="Destinations">
+                <div class="chips">
+                  <span class="chip chip-ok">Store App · ok</span>
+                  <span class="chip chip-ok">Analytics · ok</span>
+                  <span class="chip chip-alert">Legacy ERP · failed 5/5</span>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td class="mono muted" data-label="Time (UTC)">Yesterday 14:06</td>
+              <td data-label="Source">Stripe</td>
+              <td class="mono" data-label="Event">payment_intent.succeeded</td>
+              <td class="mono" data-label="Summary">pi_3Q7f4182bc19</td>
+              <td data-label="Destinations">
+                <div class="chips">
+                  <span class="chip chip-ok">Store App · ok</span>
+                  <span class="chip chip-ok">Analytics · ok</span>
+                  <span class="chip chip-recovered">Legacy ERP · recovered</span>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td class="mono muted" data-label="Time (UTC)">Yesterday 11:42</td>
+              <td data-label="Source">Shopify</td>
+              <td class="mono" data-label="Event">orders/create</td>
+              <td class="mono" data-label="Summary">#1042</td>
+              <td data-label="Destinations">
+                <div class="chips">
+                  <span class="chip chip-ok">Store App · ok</span>
+                  <span class="chip chip-ok">Fulfilment API · ok</span>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td class="mono muted" data-label="Time (UTC)">Yesterday 09:15</td>
+              <td data-label="Source">GitHub</td>
+              <td class="mono" data-label="Event">push</td>
+              <td class="mono" data-label="Summary">acme/checkout@9c1b2d4</td>
+              <td data-label="Destinations">
+                <div class="chips">
+                  <span class="chip chip-ok">Analytics · ok</span>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="empty-state">
+          <strong>No events match</strong> the active filter <strong>Needs attention</strong> with your search query. Clear the search box or switch back to <strong>All</strong>.
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: EVENT DETAIL -->
+    <section class="screen-block" id="event-detail">
+      <div class="screen-label">
+        <span>Screen 2 · Event detail</span>
+        <span>What arrived, where it went, and every attempt</span>
+      </div>
+      <div class="frame">
+        <div class="topbar">
+          <div class="brand">Keeper <span class="operator">· Riya</span></div>
+          <nav class="nav-links">
+            <span class="active">Events</span>
+            <span>Outage report</span>
+            <span>Destinations</span>
+            <span>Send sample</span>
+          </nav>
+        </div>
+
+        <div class="detail-head">
+          <div>
+            <h2>payment_intent.succeeded</h2>
+            <div class="meta-line">
+              <span>Stripe</span>
+              <span>Summary: pi_3Q7f4182bc19</span>
+              <span>Yesterday 14:06:12 UTC</span>
+              <span>id: 832dc09f-977c-47f4-8fed-f49bbe421102</span>
+            </div>
+          </div>
+          <div class="needs-actions">
+            <button class="btn" type="button">Copy JSON</button>
+          </div>
+        </div>
+
+        <h3 class="section-heading">Raw payload</h3>
+        <div class="payload-box">{
+  "id": "evt_outage_1001",
+  "type": "payment_intent.succeeded",
+  "created": 1798293972,
+  "data": {
+    "object": {
+      "id": "pi_3Q7f4182bc19",
+      "amount": 14999,
+      "currency": "usd",
+      "receipt_email": "ananya.rao@example.com",
+      "status": "succeeded"
+    }
+  }
+}</div>
+
+        <h3 class="section-heading">Deliveries</h3>
+
+        <div class="delivery-group">
+          <div class="delivery-group-head">
+            <h3>Store App <span class="muted mono" style="font-size:12px;font-weight:400;">simulated · healthy</span></h3>
+            <span class="chip chip-ok">succeeded · 1/5</span>
+          </div>
+          <div class="attempt-list">
+            <div class="attempt-row">
+              <span>Attempt 1</span>
+              <span class="muted">14:06:12.18 UTC</span>
+              <span style="color:var(--ok);">HTTP 200</span>
+              <span class="muted">142 ms</span>
+              <span class="err-col muted">{"received":true}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="delivery-group">
+          <div class="delivery-group-head">
+            <h3>Legacy ERP <span class="muted mono" style="font-size:12px;font-weight:400;">simulated · fail (500)</span></h3>
+            <span class="chip chip-recovered">failed 5/5 · recovered by replay</span>
+          </div>
+          <div class="attempt-list">
+            <div class="attempt-row">
+              <span>Attempt 1</span>
+              <span class="muted">14:06:12.22 UTC</span>
+              <span style="color:var(--alert);">HTTP 500</span>
+              <span class="muted">64 ms</span>
+              <span class="err-col muted">HTTP 500: {"error":"downstream unavailable"}</span>
+            </div>
+            <div class="attempt-row">
+              <span>Attempt 2</span>
+              <span class="muted">14:06:17.28 UTC</span>
+              <span style="color:var(--alert);">HTTP 500</span>
+              <span class="muted">88 ms</span>
+              <span class="err-col muted">HTTP 500: {"error":"downstream unavailable"}</span>
+            </div>
+            <div class="attempt-row">
+              <span>Attempt 3</span>
+              <span class="muted">14:06:27.37 UTC</span>
+              <span style="color:var(--alert);">HTTP 500</span>
+              <span class="muted">51 ms</span>
+              <span class="err-col muted">HTTP 500: {"error":"downstream unavailable"}</span>
+            </div>
+            <div class="attempt-row">
+              <span>Attempt 4</span>
+              <span class="muted">14:06:47.42 UTC</span>
+              <span style="color:var(--alert);">HTTP 500</span>
+              <span class="muted">112 ms</span>
+              <span class="err-col muted">HTTP 500: {"error":"downstream unavailable"}</span>
+            </div>
+            <div class="attempt-row">
+              <span>Attempt 5</span>
+              <span class="muted">14:07:27.53 UTC</span>
+              <span style="color:var(--alert);">HTTP 500</span>
+              <span class="muted">79 ms</span>
+              <span class="err-col muted">HTTP 500: {"error":"downstream unavailable"}</span>
+            </div>
+          </div>
+
+          <div class="replay-child">
+            <strong>Replay child succeeded</strong> — <span class="mono">6d5c0447-ff2b-4c2e-9da0-33fea77736d6</span> · Attempt 1 at <span class="mono">15:18:04.11 UTC</span> · <span class="mono">HTTP 200 · 53 ms</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: OUTAGE REPORT -->
+    <section class="screen-block" id="outage-report">
+      <div class="screen-label">
+        <span>Screen 3 · Outage report</span>
+        <span>Answer support, then replay the window</span>
+      </div>
+      <div class="frame">
+        <div class="topbar">
+          <div class="brand">Keeper <span class="operator">· Riya</span></div>
+          <nav class="nav-links">
+            <span>Events</span>
+            <span class="active">Outage report</span>
+            <span>Destinations</span>
+            <span>Send sample</span>
+          </nav>
+        </div>
+
+        <div class="outage-controls">
+          <div class="control-group">
+            <div class="field">
+              <label>Destination</label>
+              <span class="fake-select">Legacy ERP</span>
+            </div>
+            <div class="field">
+              <label>Window (UTC)</label>
+              <span class="fake-select mono">Yesterday 14:00 – 14:30</span>
+            </div>
+          </div>
+          <div class="needs-actions">
+            <button class="btn btn-alert" type="button">Replay 9 failed</button>
+            <button class="btn" type="button">Copy summary</button>
+          </div>
+        </div>
+
+        <p class="outage-summary-line">
+          <span class="alert-num">9 affected</span> · <span class="ok-num">3 recovered</span> in this window.
+        </p>
+
+        <div class="bucket-strip" aria-label="Hourly failure counts">
+          <div class="bucket">
+            <div class="bucket-bar-wrap"><div class="bar-fail" style="height:0px;"></div></div>
+            <span>13:00</span>
+          </div>
+          <div class="bucket">
+            <div class="bucket-bar-wrap">
+              <div class="bar-fail" style="height:36px;"></div>
+              <div class="bar-ok" style="height:12px;"></div>
+            </div>
+            <span>14:00</span>
+          </div>
+          <div class="bucket">
+            <div class="bucket-bar-wrap"><div class="bar-fail" style="height:0px;"></div></div>
+            <span>15:00</span>
+          </div>
+        </div>
+
+        <label class="toggle-label">
+          <input type="checkbox" />
+          Show recovered (3)
+        </label>
+
+        <table class="ledger">
+          <thead>
+            <tr>
+              <th>Summary</th>
+              <th>Received (UTC)</th>
+              <th>Attempts</th>
+              <th>Last error</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono" data-label="Summary">pi_3Q7f4182bc19</td>
+              <td class="mono muted" data-label="Received (UTC)">14:06</td>
+              <td class="mono" data-label="Attempts">5 / 5</td>
+              <td class="mono muted" data-label="Last error">HTTP 500: downstream unavailable</td>
+              <td data-label="Status"><span class="chip chip-alert">failed</span></td>
+            </tr>
+            <tr>
+              <td class="mono" data-label="Summary">pi_3Q7f5098aa12</td>
+              <td class="mono muted" data-label="Received (UTC)">14:11</td>
+              <td class="mono" data-label="Attempts">5 / 5</td>
+              <td class="mono muted" data-label="Last error">HTTP 500: downstream unavailable</td>
+              <td data-label="Status"><span class="chip chip-alert">failed</span></td>
+            </tr>
+            <tr>
+              <td class="mono" data-label="Summary">pi_3Q7f90d11a34</td>
+              <td class="mono muted" data-label="Received (UTC)">14:18</td>
+              <td class="mono" data-label="Attempts">5 / 5</td>
+              <td class="mono muted" data-label="Last error">HTTP 500: downstream unavailable</td>
+              <td data-label="Status"><span class="chip chip-alert">failed</span></td>
+            </tr>
+            <tr>
+              <td class="mono" data-label="Summary">pi_3Q7fa2219c07</td>
+              <td class="mono muted" data-label="Received (UTC)">14:24</td>
+              <td class="mono" data-label="Attempts">5 / 5</td>
+              <td class="mono muted" data-label="Last error">HTTP 500: downstream unavailable</td>
+              <td data-label="Status"><span class="chip chip-alert">failed</span></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 class="section-heading">Plain-text summary (copied by "Copy summary")</h3>
+        <div class="summary-preview">Keeper Outage Report — Legacy ERP
+Window: 2026-12-26 14:00 UTC to 14:30 UTC
+Affected (unrecovered): 9 | Already recovered: 3
+
+- 14:06 UTC | payment_intent.succeeded | pi_3Q7f4182bc19 | failed (5/5, HTTP 500)
+- 14:11 UTC | payment_intent.succeeded | pi_3Q7f5098aa12 | failed (5/5, HTTP 500)
+- 14:18 UTC | payment_intent.succeeded | pi_3Q7f90d11a34 | failed (5/5, HTTP 500)
+- 14:24 UTC | charge.refunded          | pi_3Q7fa2219c07 | failed (5/5, HTTP 500)
+(+ 5 more in window)</div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
