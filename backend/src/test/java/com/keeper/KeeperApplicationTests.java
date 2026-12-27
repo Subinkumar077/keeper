@@ -3,6 +3,7 @@ package com.keeper;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.PlatformTransactionManager;
 
@@ -16,6 +17,9 @@ class KeeperApplicationTests {
 
     @MockitoBean
     private JdbcTemplate jdbcTemplate;
+
+    @MockitoBean
+    private JdbcClient jdbcClient;
 
     @MockitoBean
     private PlatformTransactionManager transactionManager;
