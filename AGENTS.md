@@ -20,8 +20,8 @@ Webhook ingestion, retry, fan-out, and outage recovery for a small store team.
 # Database (from repo root)
 docker compose up db
 
-# Backend tests (from /backend)
-mvn test
+# Backend tests (from /backend; Windows: .\mvnw.cmd test)
+./mvnw test
 
 # Frontend dev server (from /frontend)
 npm run dev
