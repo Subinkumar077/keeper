@@ -17,7 +17,7 @@ Webhook ingestion, retry, fan-out, and outage recovery for a small store team.
 ## Dev Commands
 
 ```bash
-# Database (from repo root)
+# Database (from repo root; mapped to host port 5433 to avoid native Postgres on 5432)
 docker compose up db
 
 # Backend tests (from /backend; Windows: .\mvnw.cmd test)
