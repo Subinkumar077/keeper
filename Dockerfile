@@ -9,11 +9,9 @@ RUN npm run build
 FROM maven:3.9-eclipse-temurin-21 AS backend
 WORKDIR /app
 COPY backend/pom.xml backend/pom.xml
-COPY backend/mvnw backend/mvnw
-COPY backend/.mvn backend/.mvn
 COPY backend backend
 COPY --from=frontend /app/frontend/dist backend/src/main/resources/static
-RUN cd backend && sh ./mvnw -q package -DskipTests
+RUN cd backend && mvn -q package -DskipTests
 
 FROM eclipse-temurin:21-jre
 WORKDIR /app

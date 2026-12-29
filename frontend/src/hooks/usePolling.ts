@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 
-export function usePolling(callback: () => void, intervalMs: number, enabled = true) {
+export function usePolling(callback: () => void | Promise<void>, intervalMs: number, enabled = true) {
   const savedCallback = useRef(callback);
   useEffect(() => {
     savedCallback.current = callback;
@@ -8,17 +8,29 @@ export function usePolling(callback: () => void, intervalMs: number, enabled = t
 
   useEffect(() => {
     if (!enabled) return;
-    let timer: ReturnType<typeof setInterval> | null = null;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    let stopped = false;
 
-    const tick = () => {
-      if (document.visibilityState === 'visible') {
-        savedCallback.current();
+    const tick = async () => {
+      try {
+        if (document.visibilityState === 'visible') {
+          await savedCallback.current();
+        }
+      } finally {
+        if (!stopped) {
+          timer = setTimeout(() => {
+            void tick();
+          }, intervalMs);
+        }
       }
     };
 
-    timer = setInterval(tick, intervalMs);
+    timer = setTimeout(() => {
+      void tick();
+    }, intervalMs);
     return () => {
-      if (timer) clearInterval(timer);
+      stopped = true;
+      if (timer) clearTimeout(timer);
     };
   }, [intervalMs, enabled]);
 }

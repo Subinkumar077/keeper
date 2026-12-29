@@ -43,23 +43,41 @@ export default function EventsPage() {
     }
   }, []);
 
-  const loadEvents = useCallback(async (append = false, cursor?: string | null) => {
-    if (append) setLoadingMore(true);
-    else setLoading(true);
-    setError(null);
+  const loadEvents = useCallback(async (
+    append = false,
+    cursor?: string | null,
+    backgroundRefresh = false,
+  ) => {
+    if (append) {
+      setLoadingMore(true);
+    } else if (!backgroundRefresh) {
+      setLoading(true);
+      setError(null);
+    }
     try {
       const params = new URLSearchParams(queryString);
       if (cursor) params.set('cursor', cursor);
       const data = await fetchJson<EventsPageResponse>(`/api/events?${params.toString()}`);
-      setEvents((prev) => (append ? [...prev, ...data.items] : data.items));
+      setEvents((prev) => {
+        const pageIds = new Set(data.items.map((event) => event.id));
+        if (append) {
+          const existingIds = new Set(prev.map((event) => event.id));
+          return [...prev, ...data.items.filter((event) => !existingIds.has(event.id))];
+        }
+        if (backgroundRefresh && status === 'all') {
+          return [...data.items, ...prev.filter((event) => !pageIds.has(event.id))];
+        }
+        return data.items;
+      });
       setNextCursor(data.nextCursor);
+      setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load events.');
     } finally {
       if (append) setLoadingMore(false);
-      else setLoading(false);
+      else if (!backgroundRefresh) setLoading(false);
     }
-  }, [queryString]);
+  }, [queryString, status]);
 
   useEffect(() => {
     fetchJson<SourceView[]>('/api/sources')
@@ -75,10 +93,12 @@ export default function EventsPage() {
     loadSummary();
   }, [loadSummary]);
 
-  usePolling(() => {
-    loadSummary();
-    loadEvents(false);
-  }, 3000, true);
+  usePolling(async () => {
+    await Promise.all([
+      loadSummary(),
+      loadEvents(false, null, true),
+    ]);
+  }, 5000, true);
 
   const updateParam = (key: string, value: string) => {
     const next = new URLSearchParams(searchParams);
