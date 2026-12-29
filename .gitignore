@@ -10,9 +10,6 @@ frontend/node_modules/
 frontend/dist/
 frontend/dist-ssr/
 *.local
-/package-lock.json
-/scripts/burst.sh
-/docs/design-notes.md
 
 # Environment & secrets
 .env

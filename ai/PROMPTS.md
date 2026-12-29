@@ -4,7 +4,7 @@
 
 > Design direction is settled: mockup A, the Logbook, with B's row density. Build the real frontend shell now, but no full screens yet.
 
-The design request specified the visual system, real navigation and API data, and the constraints against generic dashboard styling. That gave the later screens a consistent direction instead of asking the model to invent a theme page by page. The prompt and response are copied in `ai/sessions/2026-12-27-design-and-build.md`.
+The design request specified the visual system, real navigation and API data, and the constraints against generic dashboard styling. That gave the later screens a consistent direction instead of asking the model to invent a theme page by page.
 
 ## A time the AI was wrong
 
@@ -23,9 +23,5 @@ The saved conversations do not document a specific rejected AI recommendation. T
 `AGENTS.md` records the repository rules: Spring JDBC and hand-written SQL, no UI kit, plain specific copy, and real behavior for controls. No custom agent or skill setup was used for this work.
 
 Tools used in the recorded work include VS Code Copilot, PowerShell, Docker Desktop, Maven, npm, and browser/Playwright checks. An earlier draft named Antigravity and Freebuff; the saved session exports don't corroborate those names, so they aren't claimed as confirmed. This chat's model changed from `mai-code-2-flash` to `gpt-6-luna`; model details for earlier sessions were not available in their saved transcript.
-
-## Paxel
-
-No Paxel report is included. The previous `paxel-report.pdf` was only a placeholder, not a report, so it was removed. I did not upload project prompts to Paxel because its stated workflow sends prompt excerpts to outside AI providers and requires an account; no such upload was authorized. Since there is no report, I cannot honestly claim to disagree with one of its findings.
 
 The files in `ai/sessions/` are copies of the available chat messages from the project sessions. Tool execution output is not included.
