@@ -20,13 +20,22 @@ public class DatabaseConfig {
             @Value("${DATABASE_PASSWORD:keeper}") String databasePassword,
             @Value("${spring.datasource.url:}") String springUrl
     ) {
+        return new HikariDataSource(
+                buildHikariConfig(databaseUrl, databaseUser, databasePassword, springUrl)
+        );
+    }
+
+    static HikariConfig buildHikariConfig(
+            String databaseUrl,
+            String databaseUser,
+            String databasePassword,
+            String springUrl
+    ) {
         String jdbcUrl;
         String username = databaseUser;
         String password = databasePassword;
 
-        if (springUrl != null && !springUrl.isBlank() && !springUrl.startsWith("${")) {
-            jdbcUrl = springUrl;
-        } else if (databaseUrl != null && !databaseUrl.isBlank()
+        if (databaseUrl != null && !databaseUrl.isBlank()
                 && (databaseUrl.startsWith("postgres://") || databaseUrl.startsWith("postgresql://"))) {
             try {
                 URI uri = URI.create(databaseUrl.replaceFirst("^postgres(ql)?://", "postgresql://"));
@@ -50,6 +59,8 @@ public class DatabaseConfig {
             } catch (Exception e) {
                 jdbcUrl = databaseUrl;
             }
+        } else if (springUrl != null && !springUrl.isBlank() && !springUrl.startsWith("${")) {
+            jdbcUrl = springUrl;
         } else if (databaseUrl != null && !databaseUrl.isBlank()) {
             jdbcUrl = databaseUrl;
         } else {
@@ -62,6 +73,6 @@ public class DatabaseConfig {
         config.setPassword(password);
         config.setMaximumPoolSize(5);
         config.setMinimumIdle(1);
-        return new HikariDataSource(config);
+        return config;
     }
 }

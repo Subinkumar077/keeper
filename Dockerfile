@@ -11,10 +11,9 @@ WORKDIR /app
 COPY backend/pom.xml backend/pom.xml
 COPY backend/mvnw backend/mvnw
 COPY backend/.mvn backend/.mvn
-RUN cd backend && ./mvnw -q -o dependency:go-offline || true
 COPY backend backend
 COPY --from=frontend /app/frontend/dist backend/src/main/resources/static
-RUN cd backend && ./mvnw -q package -DskipTests
+RUN cd backend && sh ./mvnw -q package -DskipTests
 
 FROM eclipse-temurin:21-jre
 WORKDIR /app

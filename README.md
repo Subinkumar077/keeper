@@ -79,11 +79,28 @@ npm run build
 
 ## Deployment and known limitations
 
-`render.yaml` and the multi-stage `Dockerfile` describe a Render deployment.
-There is no public demo URL configured in this repository yet. The blueprint
-runs the worker in the web process: on Render's free tier, the service can sleep
-after inactivity, so retries pause until it wakes. Free Postgres also expires
-after 30 days. This is a demo deployment, not an always-on production guarantee.
+### Deploy on Render
+
+The root `render.yaml` is a Blueprint for one Docker web service and one
+PostgreSQL database. The Docker image builds the frontend and serves it from the
+backend, so do not create a separate frontend service.
+
+1. Push the repository to GitHub.
+2. In the [Render Dashboard](https://dashboard.render.com), choose **New**
+   then **Blueprint**.
+3. Connect `Subinkumar077/keeper`, select the `main` branch, and continue.
+4. Review the `keeper` web service and `keeper-db` database from `render.yaml`,
+   then click **Apply**. Keep the web service and database in the same region.
+5. Wait for the database and first deploy to finish. Render supplies
+   `DATABASE_URL`; the blueprint enables sample data with `SEED_DEMO=true`.
+6. Open the web service's `onrender.com` URL. Check
+   `https://<your-service>.onrender.com/api/health` for the backend health
+   response.
+
+The free web service spins down after 15 minutes without traffic and can take
+about a minute to wake. Delivery retries pause while it is asleep. Free
+PostgreSQL expires 30 days after creation. This setup is for a demo, not an
+always-on production guarantee.
 
 The demo has no authentication and uses one shared workspace. Keep
 `KEEPER_ALLOW_REAL_TARGETS=false` unless the instance is private and its
