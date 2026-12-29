@@ -2,7 +2,7 @@ interface StatusMessageProps {
   loading: boolean;
   error: Error | null;
   loadingText: string;
-  onRetry: () => void;
+  onRetry?: () => void;
 }
 
 export default function StatusMessage({
@@ -23,7 +23,7 @@ export default function StatusMessage({
     return (
       <div className="status-message status-error" role="alert">
         <p>{error.message}</p>
-        <button type="button" onClick={onRetry}>Retry</button>
+        {onRetry && <button type="button" onClick={onRetry}>Retry</button>}
       </div>
     );
   }

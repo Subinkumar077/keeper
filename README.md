@@ -1,5 +1,90 @@
 # Keeper
 
-Keeper is a webhook ingestion, retry, fan-out, and outage recovery tool for a small online store team. It persists incoming webhooks from services like Stripe, Shopify, and GitHub before acknowledging them, retries failed deliveries independently per destination with backoff, and helps engineers see what was affected and replay missed events safely after an outage.
+Keeper is a webhook inbox and delivery desk for a small store team. It saves each
+accepted event in PostgreSQL, fans it out into independent deliveries, retries
+transient failures, and keeps an attempt history for each destination.
 
-Local Docker Postgres maps host port `5433` to container port `5432` (`5433:5432`) so it does not collide with a native PostgreSQL service listening on `5432`. In Docker/Render deployments, the port is unaffected and configured via `DATABASE_URL` and `PORT`.
+## Start locally (Windows)
+
+Prerequisites: Docker Desktop, Java 21+, Node.js 22+, and PowerShell.
+
+From the repository root, run:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\start.ps1
+```
+
+The script starts PostgreSQL, waits for it to be ready, installs frontend
+dependencies if needed, then opens backend and frontend terminals. Demo data is
+enabled for the backend.
+
+- App: http://localhost:5173
+- Backend health: http://localhost:8080/api/health
+- PostgreSQL: `localhost:5433` (`keeper` / `keeper`)
+
+Close the two app terminals to stop them. Stop PostgreSQL with
+`docker compose down`; the named database volume is retained.
+
+### Start services separately
+
+```powershell
+docker compose up -d db
+Set-Location backend
+$env:SEED_DEMO = 'true'
+.\mvnw.cmd spring-boot:run
+```
+
+In another terminal:
+
+```powershell
+Set-Location frontend
+npm ci
+npm run dev
+```
+
+The Vite server proxies `/api` to `http://localhost:8080`.
+
+## Configuration
+
+`.env.example` lists the backend process variables. For a frontend API override,
+create `frontend/.env.local` with `VITE_API_BASE=http://localhost:8080`; Vite
+defaults to the same origin and does not load the repository-root example file.
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `DATABASE_URL` | `jdbc:postgresql://127.0.0.1:5433/keeper` | PostgreSQL connection |
+| `DATABASE_USER` / `DATABASE_PASSWORD` | `keeper` / `keeper` | Local database credentials |
+| `PORT` | `8080` | Backend HTTP port |
+| `SEED_DEMO` | `false` | Seed sample sources and destinations |
+| `KEEPER_WORKER_ENABLED` | `true` | Run the delivery worker |
+| `KEEPER_ALLOW_REAL_TARGETS` | `false` | Permit configured HTTP destinations |
+| `KEEPER_WORKER_POLL_MS` | `1000` | Worker poll interval |
+| `KEEPER_WORKER_BATCH` | `10` | Maximum deliveries claimed per poll |
+| `KEEPER_WORKER_CONCURRENCY` | `6` | Global delivery concurrency |
+| `KEEPER_LEASE_SECONDS` | `30` | Minimum lease duration |
+| `KEEPER_RETRY_BASE_SECONDS` | `5` | Retry backoff base |
+| `KEEPER_RETRY_MAX_SECONDS` | `120` | Retry backoff cap |
+| `KEEPER_RETRY_JITTER` | `0.2` | Retry jitter fraction |
+| `KEEPER_LEASE_REAPER_INTERVAL_MS` | `15000` | Expired lease scan interval |
+| `VITE_API_BASE` | empty | Optional frontend API base URL |
+
+## Checks
+
+```powershell
+Set-Location backend
+.\mvnw.cmd test
+Set-Location ..\frontend
+npm run build
+```
+
+## Deployment and known limitations
+
+`render.yaml` and the multi-stage `Dockerfile` describe a Render deployment.
+There is no public demo URL configured in this repository yet. The blueprint
+runs the worker in the web process: on Render's free tier, the service can sleep
+after inactivity, so retries pause until it wakes. Free Postgres also expires
+after 30 days. This is a demo deployment, not an always-on production guarantee.
+
+The demo has no authentication and uses one shared workspace. Keep
+`KEEPER_ALLOW_REAL_TARGETS=false` unless the instance is private and its
+destination URLs have been reviewed.

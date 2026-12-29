@@ -44,6 +44,7 @@ export default function AppShell() {
             <NavLink to="/events">Events</NavLink>
             <NavLink to="/outages">Outages</NavLink>
             <NavLink to="/destinations">Destinations</NavLink>
+            <NavLink to="/sandbox">Sandbox</NavLink>
           </nav>
           <div className="header-summary" aria-live="polite">
             {summary.data ? (
