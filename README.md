@@ -79,6 +79,11 @@ npm run build
 
 ## Deployment and known limitations
 
+### Live demo
+
+- App: https://keeper-gxkn.onrender.com/events
+- Backend health: https://keeper-gxkn.onrender.com/api/health
+
 ### Deploy on Render
 
 The root `render.yaml` is a Blueprint for one Docker web service and one
@@ -93,15 +98,17 @@ backend, so do not create a separate frontend service.
    then click **Apply**. Keep the web service and database in the same region.
 5. Wait for the database and first deploy to finish. Render supplies
    `DATABASE_URL`; the blueprint enables sample data with `SEED_DEMO=true`.
-6. Open the web service's `onrender.com` URL. Check
-   `https://<your-service>.onrender.com/api/health` for the backend health
-   response.
+6. Open the web service's `onrender.com` URL and check its `/api/health` path.
 
-The free web service spins down after 15 minutes without traffic and can take
-about a minute to wake. Delivery retries pause while it is asleep. Free
-PostgreSQL expires 30 days after creation. This setup is for a demo, not an
-always-on production guarantee.
+The live demo uses Render's free web service and PostgreSQL. The web service
+spins down after 15 minutes without traffic and can take about a minute to wake.
+The HTTP API and delivery worker run in that same process, so while it sleeps
+the app cannot accept new webhooks and queued delivery retries pause. Recovery
+of requests sent during downtime depends on the provider retrying them before
+its own retry window expires. Free PostgreSQL expires 30 days after creation.
+This setup is for a demo, not an always-on, no-loss production guarantee.
 
-The demo has no authentication and uses one shared workspace. Keep
-`KEEPER_ALLOW_REAL_TARGETS=false` unless the instance is private and its
-destination URLs have been reviewed.
+The demo has no authentication and uses one shared workspace; anyone who can
+reach it can view events and change simulated destinations. Destinations are
+simulated by default. Keep `KEEPER_ALLOW_REAL_TARGETS=false` unless the
+instance is private and its destination URLs have been reviewed.
