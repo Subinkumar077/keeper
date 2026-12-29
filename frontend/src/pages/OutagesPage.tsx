@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import PageHeader from '../components/PageHeader';
 import StatusMessage from '../components/StatusMessage';
 import { fetchJson } from '../lib/api';
@@ -41,7 +41,10 @@ export default function OutagesPage() {
       .then((data) => {
         setDestinations(data);
         if (!destinationSlug && data.length > 0) {
-          setDestinationSlug(data[0].slug);
+          const needsAttention = data.find(
+            (destination) => destination.counts.failedUnrecovered > 0 || destination.counts.retrying > 0,
+          );
+          setDestinationSlug((needsAttention ?? data[0]).slug);
         }
       })
       .catch(() => setDestinations([]));
@@ -72,7 +75,8 @@ export default function OutagesPage() {
 
   const replayAll = async () => {
     if (!report) return;
-    if (!globalThis.confirm(`Replay ${report.affectedCount - report.recoveredCount} failed deliveries?`)) return;
+    if (report.stillFailingNow === 0) return;
+    if (!globalThis.confirm(`Replay ${report.stillFailingNow} failed deliveries?`)) return;
     setReplaying(true);
     try {
       await fetchJson('/api/outages/replay', {
@@ -104,6 +108,13 @@ export default function OutagesPage() {
       setCopied(false);
     }
   };
+
+  useEffect(() => {
+    const destinationFromUrl = searchParams.get('destination');
+    if (destinationFromUrl && destinationFromUrl !== destinationSlug) {
+      setDestinationSlug(destinationFromUrl);
+    }
+  }, [searchParams, destinationSlug]);
 
   return (
     <>
@@ -181,8 +192,8 @@ export default function OutagesPage() {
           </section>
 
           <div className="page-header-actions">
-            <button type="button" onClick={replayAll} disabled={replaying || report.affectedCount - report.recoveredCount === 0}>
-              {replaying ? 'Replaying...' : `Replay all failed (${report.affectedCount - report.recoveredCount})`}
+            <button type="button" onClick={replayAll} disabled={replaying || report.stillFailingNow === 0}>
+              {replaying ? 'Replaying...' : `Replay all failed (${report.stillFailingNow})`}
             </button>
             <button type="button" onClick={copySummary}>
               {copied ? 'Copied' : 'Copy summary'}
@@ -195,7 +206,7 @@ export default function OutagesPage() {
             <ul className="event-rows">
               {report.items.map((item) => (
                 <li key={item.deliveryId} className={`event-row status-${item.status}`}>
-                  <a href={`/events/${item.eventId}`} className="event-row-link">
+                  <Link to={`/events/${item.eventId}`} className="event-row-link">
                     <span className="event-time">{formatTime(item.receivedAt)}</span>
                     <span className="event-source">{item.eventType}</span>
                     <span className="event-type">{item.summaryRef ?? item.externalEventId ?? ''}</span>
@@ -207,7 +218,7 @@ export default function OutagesPage() {
                       attempt {item.attemptCount}/{item.maxAttempts}
                       {item.lastHttpStatus != null ? ` HTTP ${item.lastHttpStatus}` : ''}
                     </span>
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>

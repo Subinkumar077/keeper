@@ -7,6 +7,7 @@ import { API_BASE_LABEL } from '../lib/api';
 interface ApiSummary {
   deliveriesFailedUnrecovered: number;
   lastEventAt: string | null;
+  needsAttention: { destinationSlug: string }[];
 }
 
 function formatRelativeTime(value: string): string {
@@ -34,6 +35,10 @@ function formatRelativeTime(value: string): string {
 
 export default function AppShell() {
   const summary = useApi<ApiSummary>('/api/summary');
+  const attentionDestination = summary.data?.needsAttention[0]?.destinationSlug;
+  const needsYouPath = attentionDestination
+    ? `/outages?destination=${encodeURIComponent(attentionDestination)}`
+    : '/outages';
 
   return (
     <div className="app-frame">
@@ -55,7 +60,7 @@ export default function AppShell() {
                     : 'No events received yet'}
                 </span>
                 {summary.data.deliveriesFailedUnrecovered > 0 && (
-                  <NavLink className="needs-you-link" to="/outages">
+                  <NavLink className="needs-you-link" to={needsYouPath}>
                     {summary.data.deliveriesFailedUnrecovered} need you
                   </NavLink>
                 )}

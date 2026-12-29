@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import PageHeader from '../components/PageHeader';
 import StatusMessage from '../components/StatusMessage';
 import { fetchJson } from '../lib/api';
@@ -118,9 +118,18 @@ export default function EventsPage() {
         <p className="status-message status-error">{summaryError}</p>
       ) : summary ? (
         <section className="summary-strip" aria-label="Summary">
-          <span>
-            <strong>{summary.deliveriesFailedUnrecovered}</strong> need you
-          </span>
+          {summary.deliveriesFailedUnrecovered > 0 && summary.needsAttention[0] ? (
+            <Link
+              className="needs-you-link"
+              to={`/outages?destination=${encodeURIComponent(summary.needsAttention[0].destinationSlug)}`}
+            >
+              <strong>{summary.deliveriesFailedUnrecovered}</strong> need you
+            </Link>
+          ) : (
+            <span>
+              <strong>{summary.deliveriesFailedUnrecovered}</strong> need you
+            </span>
+          )}
           <span>
             <strong>{summary.deliveriesRetrying}</strong> recovering
           </span>
@@ -141,10 +150,15 @@ export default function EventsPage() {
           <ul>
             {summary.needsAttention.map((item) => (
               <li key={item.destinationId}>
-                <strong>{item.destinationName}</strong> failed {item.failedCount} time
-                {item.failedCount === 1 ? '' : 's'}
-                {item.retryingCount > 0 ? `, ${item.retryingCount} retrying` : ''}
-                {item.lastFailureAt ? ` (last ${relativeTime(item.lastFailureAt)})` : ''}
+                <Link
+                  className="attention-destination-link"
+                  to={`/outages?destination=${encodeURIComponent(item.destinationSlug)}`}
+                >
+                  <strong>{item.destinationName}</strong> failed {item.failedCount} time
+                  {item.failedCount === 1 ? '' : 's'}
+                  {item.retryingCount > 0 ? `, ${item.retryingCount} retrying` : ''}
+                  {item.lastFailureAt ? ` (last ${relativeTime(item.lastFailureAt)})` : ''}
+                </Link>
               </li>
             ))}
           </ul>
@@ -213,7 +227,7 @@ export default function EventsPage() {
           <ul className="event-rows" role="list">
             {events.map((event) => (
               <li key={event.id} className={`event-row status-${event.status}`}>
-                <a href={`/events/${event.id}`} className="event-row-link">
+                <Link to={`/events/${event.id}`} className="event-row-link">
                   <span className="event-time">{formatTime(event.receivedAt)}</span>
                   <span className="event-source">{event.sourceName}</span>
                   <span className="event-type">{event.eventType}</span>
@@ -230,7 +244,7 @@ export default function EventsPage() {
                           </span>
                         ))}
                   </span>
-                </a>
+                </Link>
               </li>
             ))}
           </ul>
